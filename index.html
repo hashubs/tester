@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web3 Wallet — Test dApp</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0f1114;
+        --card: #181a1f;
+        --border: #2a2d33;
+        --text: #e8e6e3;
+        --muted: #8a8f98;
+        --accent: #6c8cff;
+        --green: #4ade80;
+        --red: #f87171;
+        --orange: #fbbf24;
+        --mono: "JetBrains Mono", "Fira Code", monospace;
+        --sans: "Inter", -apple-system, sans-serif;
+      }
+
+      body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 2rem;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.875rem;
+        margin-bottom: 2rem;
+      }
+
+      .status-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.8rem;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--red);
+        flex-shrink: 0;
+      }
+      .dot.connected {
+        background: var(--green);
+      }
+
+      .status-info {
+        flex: 1;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        word-break: break-all;
+      }
+
+      .section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+
+      .section h3 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 1rem;
+        font-weight: 600;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      button {
+        font-family: var(--sans);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 500;
+        transition: all 0.15s;
+      }
+      button:hover {
+        background: var(--border);
+        border-color: var(--muted);
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.primary:hover {
+        opacity: 0.85;
+      }
+      button.danger {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        margin-bottom: 0.75rem;
+        outline: none;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 60px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+      }
+
+      .log-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        max-height: 250px;
+        overflow-y: auto;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        line-height: 1.8;
+        margin-top: 0.75rem;
+      }
+
+      .log-entry {
+        padding: 0.125rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .log-entry:last-child {
+        border-bottom: none;
+      }
+      .log-entry .time {
+        color: var(--muted);
+        margin-right: 0.5rem;
+      }
+      .log-entry.success {
+        color: var(--green);
+      }
+      .log-entry.error {
+        color: var(--red);
+      }
+      .log-entry.info {
+        color: var(--accent);
+      }
+      .log-entry.warn {
+        color: var(--orange);
+      }
+
+      .result-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-top: 0.75rem;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        word-break: break-all;
+        white-space: pre-wrap;
+        color: var(--muted);
+        max-height: 150px;
+        overflow-y: auto;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 500px) {
+        body {
+          padding: 1rem;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>◈ Test dApp</h1>
+    <p class="subtitle">
+      Test your Web3 Wallet extension — connect, sign, send, switch chains
+    </p>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="dot" id="statusDot"></div>
+      <div class="status-info">
+        <span id="statusText">Not connected</span>
+      </div>
+    </div>
+
+    <!-- Provider Selector (EIP-6963) -->
+    <div class="section" id="providerSection" style="display: none">
+      <h3>🔍 Detected Wallets (EIP-6963)</h3>
+      <div class="btn-row" id="providerList"></div>
+    </div>
+
+    <!-- 1. Connection -->
+    <div class="section">
+      <h3>🔗 Connection</h3>
+      <div class="btn-row">
+        <button class="primary" id="btnConnect" onclick="connectWallet()">
+          Connect Wallet
+        </button>
+        <button id="btnAccounts" onclick="getAccounts()">Get Accounts</button>
+        <button id="btnChainId" onclick="getChainId()">Get Chain ID</button>
+        <button id="btnBalance" onclick="getBalance()">Get Balance</button>
+      </div>
+      <div id="connectionResult" class="result-box" style="display: none"></div>
+    </div>
+
+    <!-- 2. Sign Message -->
+    <div class="section">
+      <h3>✍️ Sign Message</h3>
+      <label>Message to sign</label>
+      <textarea id="signMessage" placeholder="Hello, Web3 Wallet!">
+Hello, Web3 Wallet!</textarea
+      >
+      <div class="btn-row">
+        <button onclick="personalSign()">personal_sign</button>
+        <button onclick="ethSignTypedData()">eth_signTypedData_v4</button>
+      </div>
+      <div id="signResult" class="result-box" style="display: none"></div>
+    </div>
+
+    <!-- 3. Send Transaction -->
+    <div class="section">
+      <h3>💸 Send Transaction</h3>
+      <div class="grid-2">
+        <div>
+          <label>To Address</label>
+          <input
+            id="txTo"
+            placeholder="0x..."
+            value="0x0000000000000000000000000000000000000000"
+          />
+        </div>
+        <div>
+          <label>Value (ETH)</label>
+          <input id="txValue" placeholder="0.001" value="0" />
+        </div>
+      </div>
+      <label>Data (hex, optional)</label>
+      <input id="txData" placeholder="0x" value="0x" />
+      <div class="btn-row">
+        <button class="primary" onclick="sendTransaction()">
+          Send Transaction
+        </button>
+        <button onclick="estimateGas()">Estimate Gas</button>
+      </div>
+      <div id="txResult" class="result-box" style="display: none"></div>
+    </div>
+
+    <!-- 4. Chain Operations -->
+    <div class="section">
+      <h3>🔄 Chain Operations</h3>
+      <div class="btn-row">
+        <button onclick="switchChain('0x1')">Ethereum</button>
+        <button onclick="switchChain('0x89')">Polygon</button>
+        <button onclick="switchChain('0xa4b1')">Arbitrum</button>
+        <button onclick="switchChain('0xa')">Optimism</button>
+        <button onclick="switchChain('0x38')">BSC</button>
+        <button onclick="switchChain('0xaa36a7')">Sepolia</button>
+      </div>
+      <div id="chainResult" class="result-box" style="display: none"></div>
+    </div>
+
+    <!-- 5. Raw Request -->
+    <div class="section">
+      <h3>⚡ Raw JSON-RPC Request</h3>
+      <label>Method</label>
+      <input
+        id="rpcMethod"
+        placeholder="eth_blockNumber"
+        value="eth_blockNumber"
+      />
+      <label>Params (JSON array)</label>
+      <input id="rpcParams" placeholder="[]" value="[]" />
+      <div class="btn-row">
+        <button onclick="sendRawRequest()">Send Request</button>
+      </div>
+      <div id="rpcResult" class="result-box" style="display: none"></div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="section">
+      <h3>📋 Event Log</h3>
+      <div class="btn-row" style="margin-bottom: 0.5rem">
+        <button onclick="clearLog()">Clear Log</button>
+      </div>
+      <div class="log-box" id="logBox">
+        <div class="log-entry info">
+          <span class="time">--:--:--</span>Waiting for activity...
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---- Helpers ----
+      function log(msg, type = "info") {
+        const box = document.getElementById("logBox");
+        const time = new Date().toLocaleTimeString("en-GB");
+        const entry = document.createElement("div");
+        entry.className = `log-entry ${type}`;
+        entry.innerHTML = `<span class="time">${time}</span>${escapeHtml(msg)}`;
+        box.prepend(entry);
+      }
+
+      function clearLog() {
+        document.getElementById("logBox").innerHTML = "";
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function showResult(id, data) {
+        const el = document.getElementById(id);
+        el.style.display = "block";
+        el.textContent =
+          typeof data === "object"
+            ? JSON.stringify(data, null, 2)
+            : String(data);
+      }
+
+      // ---- EIP-6963: Multi Provider Discovery ----
+      const discoveredProviders = new Map(); // uuid → { info, provider }
+      let activeProvider = null;
+
+      function selectProvider(uuid) {
+        const entry = discoveredProviders.get(uuid);
+        if (!entry) return;
+        activeProvider = entry.provider;
+        log(`Selected provider: ${entry.info.name}`, "success");
+
+        // Highlight selected button
+        document.querySelectorAll("#providerList button").forEach((btn) => {
+          btn.style.borderColor =
+            btn.dataset.uuid === uuid ? "var(--accent)" : "var(--border)";
+          btn.style.background =
+            btn.dataset.uuid === uuid ? "var(--accent)" : "var(--bg)";
+          btn.style.color = btn.dataset.uuid === uuid ? "#fff" : "var(--text)";
+        });
+
+        setupListeners();
+      }
+
+      function addProviderToUI(info, provider) {
+        const section = document.getElementById("providerSection");
+        const list = document.getElementById("providerList");
+        section.style.display = "block";
+
+        const btn = document.createElement("button");
+        btn.dataset.uuid = info.uuid;
+        btn.innerHTML = `<img src="${info.icon}" width="16" height="16" style="vertical-align:middle;margin-right:6px;border-radius:3px">${escapeHtml(info.name)}`;
+        btn.onclick = () => selectProvider(info.uuid);
+        list.appendChild(btn);
+      }
+
+      // Listen for EIP-6963 provider announcements
+      window.addEventListener("eip6963:announceProvider", (event) => {
+        const { info, provider } = event.detail;
+        if (discoveredProviders.has(info.uuid)) return; // already known
+
+        discoveredProviders.set(info.uuid, { info, provider });
+        log(`EIP-6963: Discovered "${info.name}" (${info.rdns})`, "success");
+        addProviderToUI(info, provider);
+
+        // Auto-select our wallet if it's the first or if it matches
+        if (!activeProvider || provider.isSenthiumWallet) {
+          selectProvider(info.uuid);
+        }
+      });
+
+      // Request providers
+      window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+      function getProvider() {
+        // Prefer EIP-6963 discovered provider
+        if (activeProvider) return activeProvider;
+
+        // Fallback to legacy window.ethereum
+        if (window.ethereum) {
+          activeProvider = window.ethereum;
+          return activeProvider;
+        }
+
+        log("No provider found! Install a Web3 wallet extension.", "error");
+        return null;
+      }
+
+      // ---- Update status bar ----
+      function updateStatus(accounts, chainId) {
+        const dot = document.getElementById("statusDot");
+        const text = document.getElementById("statusText");
+        if (accounts && accounts.length > 0) {
+          dot.classList.add("connected");
+          const short = accounts[0].slice(0, 6) + "..." + accounts[0].slice(-4);
+          text.textContent = `${short}  •  Chain: ${chainId || "unknown"}`;
+        } else {
+          dot.classList.remove("connected");
+          text.textContent = "Not connected";
+        }
+      }
+
+      // ---- 1. Connection ----
+      async function connectWallet() {
+        const eth = getProvider();
+        if (!eth) return;
+
+        try {
+          log("Requesting eth_requestAccounts...");
+          const accounts = await eth.request({ method: "eth_requestAccounts" });
+          const chainId = await eth.request({ method: "eth_chainId" });
+          log(`Connected! Account: ${accounts[0]}`, "success");
+          log(`Chain ID: ${chainId}`, "success");
+          updateStatus(accounts, chainId);
+          showResult("connectionResult", { accounts, chainId });
+        } catch (err) {
+          log(`Connect failed: ${err.message}`, "error");
+          showResult("connectionResult", `Error: ${err.message}`);
+        }
+      }
+
+      async function getAccounts() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          log(
+            `Accounts: ${JSON.stringify(accounts)}`,
+            accounts.length ? "success" : "warn",
+          );
+          showResult("connectionResult", { accounts });
+        } catch (err) {
+          log(`Error: ${err.message}`, "error");
+        }
+      }
+
+      async function getChainId() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const chainId = await eth.request({ method: "eth_chainId" });
+          const decimal = parseInt(chainId, 16);
+          log(`Chain ID: ${chainId} (${decimal})`, "success");
+          showResult("connectionResult", { chainId, decimal });
+        } catch (err) {
+          log(`Error: ${err.message}`, "error");
+        }
+      }
+
+      async function getBalance() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          if (!accounts.length) {
+            log("Not connected", "warn");
+            return;
+          }
+          const balance = await eth.request({
+            method: "eth_getBalance",
+            params: [accounts[0], "latest"],
+          });
+          const ethValue = parseInt(balance, 16) / 1e18;
+          log(`Balance: ${ethValue} ETH (${balance})`, "success");
+          showResult("connectionResult", {
+            address: accounts[0],
+            balance,
+            ethValue: ethValue.toFixed(6),
+          });
+        } catch (err) {
+          log(`Error: ${err.message}`, "error");
+        }
+      }
+
+      // ---- 2. Sign Message ----
+      async function personalSign() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          if (!accounts.length) {
+            log("Connect wallet first", "warn");
+            return;
+          }
+          const msg = document.getElementById("signMessage").value;
+          const hexMsg =
+            "0x" +
+            Array.from(new TextEncoder().encode(msg))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          log(`Requesting personal_sign: "${msg}"`);
+          const sig = await eth.request({
+            method: "personal_sign",
+            params: [hexMsg, accounts[0]],
+          });
+          log(`Signature: ${sig.slice(0, 20)}...`, "success");
+          showResult("signResult", {
+            method: "personal_sign",
+            message: msg,
+            signature: sig,
+          });
+        } catch (err) {
+          log(`Sign failed: ${err.message}`, "error");
+          showResult("signResult", `Error: ${err.message}`);
+        }
+      }
+
+      async function ethSignTypedData() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          if (!accounts.length) {
+            log("Connect wallet first", "warn");
+            return;
+          }
+          const chainId = await eth.request({ method: "eth_chainId" });
+
+          const typedData = {
+            types: {
+              EIP712Domain: [
+                { name: "name", type: "string" },
+                { name: "version", type: "string" },
+                { name: "chainId", type: "uint256" },
+              ],
+              Message: [
+                { name: "content", type: "string" },
+                { name: "timestamp", type: "uint256" },
+              ],
+            },
+            primaryType: "Message",
+            domain: {
+              name: "Test dApp",
+              version: "1",
+              chainId: parseInt(chainId, 16),
+            },
+            message: {
+              content: document.getElementById("signMessage").value,
+              timestamp: Math.floor(Date.now() / 1000),
+            },
+          };
+
+          log("Requesting eth_signTypedData_v4...");
+          const sig = await eth.request({
+            method: "eth_signTypedData_v4",
+            params: [accounts[0], JSON.stringify(typedData)],
+          });
+          log(`Typed signature: ${sig.slice(0, 20)}...`, "success");
+          showResult("signResult", {
+            method: "eth_signTypedData_v4",
+            signature: sig,
+            typedData,
+          });
+        } catch (err) {
+          log(`Sign failed: ${err.message}`, "error");
+          showResult("signResult", `Error: ${err.message}`);
+        }
+      }
+
+      // ---- 3. Send Transaction ----
+      async function sendTransaction() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          if (!accounts.length) {
+            log("Connect wallet first", "warn");
+            return;
+          }
+
+          const to = document.getElementById("txTo").value;
+          const valueEth =
+            parseFloat(document.getElementById("txValue").value) || 0;
+          const data = document.getElementById("txData").value || "0x";
+          const valueHex =
+            "0x" + BigInt(Math.floor(valueEth * 1e18)).toString(16);
+
+          const tx = {
+            from: accounts[0],
+            to: to,
+            value: valueHex,
+            data: data,
+          };
+
+          log(`Sending tx: ${valueEth} ETH to ${to.slice(0, 10)}...`);
+          const txHash = await eth.request({
+            method: "eth_sendTransaction",
+            params: [tx],
+          });
+          log(`TX Hash: ${txHash}`, "success");
+          showResult("txResult", { txHash, ...tx });
+        } catch (err) {
+          log(`Send failed: ${err.message}`, "error");
+          showResult("txResult", `Error: ${err.message}`);
+        }
+      }
+
+      async function estimateGas() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const accounts = await eth.request({ method: "eth_accounts" });
+          if (!accounts.length) {
+            log("Connect wallet first", "warn");
+            return;
+          }
+
+          const to = document.getElementById("txTo").value;
+          const data = document.getElementById("txData").value || "0x";
+
+          const gas = await eth.request({
+            method: "eth_estimateGas",
+            params: [{ from: accounts[0], to, data }],
+          });
+          const gasDecimal = parseInt(gas, 16);
+          log(`Estimated gas: ${gasDecimal} (${gas})`, "success");
+          showResult("txResult", { gas, gasDecimal });
+        } catch (err) {
+          log(`Estimate failed: ${err.message}`, "error");
+          showResult("txResult", `Error: ${err.message}`);
+        }
+      }
+
+      // ---- 4. Chain Operations ----
+      async function switchChain(chainId) {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          log(`Requesting switch to chain ${chainId}...`);
+          await eth.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId }],
+          });
+          log(`Switched to chain ${chainId}`, "success");
+          const newChainId = await eth.request({ method: "eth_chainId" });
+          updateStatus(
+            await eth.request({ method: "eth_accounts" }),
+            newChainId,
+          );
+          showResult("chainResult", { chainId: newChainId });
+        } catch (err) {
+          log(`Switch failed: ${err.message}`, "error");
+          showResult("chainResult", `Error: ${err.message}`);
+        }
+      }
+
+      // ---- 5. Raw Request ----
+      async function sendRawRequest() {
+        const eth = getProvider();
+        if (!eth) return;
+        try {
+          const method = document.getElementById("rpcMethod").value;
+          const params = JSON.parse(
+            document.getElementById("rpcParams").value || "[]",
+          );
+          log(`Sending ${method}(${JSON.stringify(params)})...`);
+          const result = await eth.request({ method, params });
+          log(`Result: ${JSON.stringify(result).slice(0, 100)}`, "success");
+          showResult("rpcResult", result);
+        } catch (err) {
+          log(`Error: ${err.message}`, "error");
+          showResult("rpcResult", `Error: ${err.message}`);
+        }
+      }
+
+      // ---- Event Listeners ----
+      let listenersAttached = false;
+      function setupListeners() {
+        const eth = activeProvider || window.ethereum;
+        if (!eth || listenersAttached) return;
+        listenersAttached = true;
+
+        eth.on("accountsChanged", (accounts) => {
+          log(`Event: accountsChanged → ${JSON.stringify(accounts)}`, "info");
+          updateStatus(accounts, null);
+        });
+
+        eth.on("chainChanged", (chainId) => {
+          log(
+            `Event: chainChanged → ${chainId} (${parseInt(chainId, 16)})`,
+            "info",
+          );
+        });
+
+        eth.on("connect", (info) => {
+          log(`Event: connect → ${JSON.stringify(info)}`, "success");
+        });
+
+        eth.on("disconnect", (error) => {
+          log(`Event: disconnect → ${JSON.stringify(error)}`, "warn");
+          updateStatus([], null);
+        });
+
+        log("Event listeners attached", "info");
+      }
+
+      // ---- Init ----
+      window.addEventListener("load", () => {
+        const eth = getProvider();
+        if (eth) {
+          log(
+            `Provider detected: isSenthiumWallet=${eth.isSenthiumWallet || false}`,
+            "success",
+          );
+          setupListeners();
+
+          // Check if already connected
+          eth.request({ method: "eth_accounts" }).then((accounts) => {
+            if (accounts.length > 0) {
+              eth.request({ method: "eth_chainId" }).then((chainId) => {
+                updateStatus(accounts, chainId);
+                log(
+                  `Already connected: ${accounts[0].slice(0, 10)}...`,
+                  "success",
+                );
+              });
+            }
+          });
+        } else if (!discoveredProviders.size) {
+          log("No provider found. Install a Web3 wallet extension.", "warn");
+
+          // Wait for late injection
+          window.addEventListener("ethereum#initialized", () => {
+            log("Provider injected late!", "success");
+            activeProvider = window.ethereum;
+            setupListeners();
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
